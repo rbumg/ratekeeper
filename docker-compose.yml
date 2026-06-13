@@ -1,0 +1,23 @@
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  ratekeeper:
+    build: .
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      RATEKEEPER_BIND: "0.0.0.0:8080"
+      RATEKEEPER_REDIS_URL: "redis://redis:6379"
+      RUST_LOG: "info"
+    ports:
+      - "8080:8080"
